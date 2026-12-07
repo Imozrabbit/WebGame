@@ -1,0 +1,117 @@
+{
+  "id": "case-004",
+  "title": "A Beam Out of Place",
+  "intro": "A cup drops in a kitchen. Why did it fall? A small question can start an investigation. Four unsigned records lead from a laser bench to a classroom. Restore the records and find the researcher behind them.",
+  "previews": [
+    { "title": "Exhibit / laser samples", "text": "CRYSTAL · GAS · FILM · DYE", "detail": "Which part of each device amplifies the light?" },
+    { "title": "Exhibit / the light bench", "text": "BLUE + GREEN", "detail": "One sample. Two colors, one at a time." }
+  ],
+  "games": [
+    {
+      "id": "laser-sort",
+      "type": "laser-sort",
+      "title": "Two kinds of lasers",
+      "artifact": "Recovered fragment / sample bench",
+      "instructions": "Choose a sample card, then place it in the correct tray. Tap a placed card to return it to the bench.",
+      "config": {
+        "note": "Classify the material that amplifies light inside the laser. In these examples, classic lasers use a crystal or a gas. Organic lasers use a dye, either in a liquid or mixed into a thin plastic film. The outer casing does not decide the type.",
+        "cards": [
+          { "id": "film", "label": "Plastic film", "detail": "A thin plastic film containing a dye amplifies the light on a glass slide.", "category": "organic" },
+          { "id": "crystal", "label": "Crystal", "detail": "A crystal amplifies the light inside a plastic casing.", "category": "classic" },
+          { "id": "dye", "label": "Dye solution", "detail": "A dissolved dye amplifies the light in a glass cell.", "category": "organic" },
+          { "id": "gas", "label": "Gas tube", "detail": "A gas amplifies the light inside a sealed tube.", "category": "classic" }
+        ]
+      },
+      "explanation": "The material that amplifies light is called the gain medium. In a 2010 study, the team used a dye mixed into a thin plastic film as the gain medium. Even though part of the device was solid and rigid, its active material made it an organic laser. The sample cards are simplified examples.",
+      "clue": "The mystery researcher co-authored a 2010 paper demonstrating a laser with a dye-doped plastic film."
+    },
+    {
+      "id": "timeline",
+      "type": "timeline",
+      "title": "The broken timeline",
+      "artifact": "Recovered fragment / career records",
+      "instructions": "Put the four records in order, earliest first. Each card gives a clue about what came before or after it. Tap a placed card to take it off the timeline.",
+      "config": {
+        "cards": [
+          { "id": "professor", "label": "Full professor", "detail": "The promotion came after years of university teaching and research." },
+          { "id": "teaching", "label": "University teaching and research", "detail": "The university appointment followed the doctorate." },
+          { "id": "optics", "label": "Optics studies", "detail": "Training at the Institut d’Optique led to a doctoral project." },
+          { "id": "doctorate", "label": "Doctorate", "detail": "After studying optics, the researcher investigated how heat affects crystal lasers." }
+        ],
+        "correctOrder": ["optics", "doctorate", "teaching", "professor"]
+      },
+      "explanation": "The researcher completed a doctorate in 2002 and began teaching and researching at what was then Paris 13 in 2003. Research on how heat changes the way a laser crystal focuses light continued after the doctorate. The records are paraphrased career milestones.",
+      "clue": "The mystery researcher co-authored Part I of a 2004 study that measured thermal lensing in ytterbium lasers."
+    },
+    {
+      "id": "kitchen-drop",
+      "type": "kitchen-drop",
+      "title": "Kitchen mystery",
+      "artifact": "Recovered fragment / falling cup",
+      "instructions": "Run the two simulated drops, then use the flight times to decide what changed.",
+      "config": {
+        "note": "Use the same cup at each starting height and let go without pushing. The timer starts at release and stops at the floor. This model ignores air resistance."
+      },
+      "explanation": "Gravity accelerates the cup in both drops. The cup released higher takes longer to reach the floor because it has farther to fall. An ordinary observation can lead to a question you can test. That kind of curiosity is at the heart of Atouts Sciences, an association that brings science to young people.",
+      "clue": "In 2014, the mystery researcher helped found Atouts Sciences to bring science to young people."
+    },
+    {
+      "id": "rainbow",
+      "type": "rainbow",
+      "title": "Light the rainbow",
+      "artifact": "Recovered fragment / color test",
+      "instructions": "Find one sample that can produce blue and green, one at a time. Test both colors on that sample before filing it.",
+      "config": {
+        "samples": [
+          { "id": "a", "label": "Sample A", "colors": ["blue", "red"] },
+          { "id": "b", "label": "Sample B", "colors": ["blue", "green"] },
+          { "id": "c", "label": "Sample C", "colors": ["green", "red"] }
+        ]
+      },
+      "explanation": "Tuning a laser means changing the wavelength of its light. In a 2013 study, the team swapped dye-coated slides to cover a wider range of visible wavelengths. The three samples here are fictional teaching models. Trying a setting and checking what happens is also how learners work in the team's online course, La Physique : vive[z] l’expérience !",
+      "clue": "The mystery researcher shared the Arnulf-Françon prize for the online course La Physique : vive[z] l’expérience !"
+    }
+  ],
+  "identityChoices": ["Christophe Daussy", "Sébastien Forget", "Sébastien Chénais", "Frédéric Druon"],
+  "identityProfiles": [
+    { "name": "Christophe Daussy", "profile": "Works in laser spectroscopy at the Laboratoire de Physique des Lasers. Helped found Atouts Sciences in 2014 and shared the Arnulf-Françon prize for the online physics course." },
+    { "name": "Sébastien Forget", "profile": "Co-authored the 2010 dye-film laser paper, helped found Atouts Sciences in 2014, and shared the Arnulf-Françon prize for the online physics course." },
+    { "name": "Sébastien Chénais", "profile": "Co-authored the 2004 Part I thermal-lensing study and the 2010 dye-film laser paper. Helped found Atouts Sciences in 2014 and shared the Arnulf-Françon prize for the online physics course." },
+    { "name": "Frédéric Druon", "profile": "At the Institut d’Optique, co-authored Part I of the 2004 study of thermal lensing in ytterbium lasers. Also studied lasers made with different ytterbium-doped crystals." }
+  ],
+  "identityAnswer": "Sébastien Chénais",
+  "biography": "Sébastien Chénais is a French physicist and professor at Université Sorbonne Paris Nord. He trained at the Institut d’Optique and completed a doctorate on heat in crystal lasers in 2002. At the Laboratoire de Physique des Lasers, he studies organic materials that amplify light. He also helps bring hands-on physics to learners outside the lab.",
+  "achievements": [
+    { "year": "2004", "title": "How heat changes focus", "text": "Co-authored a study measuring how laser crystals can act like lenses as they heat up." },
+    { "year": "2010", "title": "A laser with a dyed film", "text": "Co-authored an experiment showing that a dye inside a thin plastic film could amplify laser light." },
+    { "year": "2017 / 2021", "title": "Physics to try for yourself", "text": "Co-created an experimental physics course that opened in 2017 and received the Arnulf-Françon prize with his colleagues." }
+  ],
+  "quote": "Carry out your own experiments and share them with the course community.",
+  "quoteContext": "English translation of an objective in the team’s FUN-MOOC course description.",
+  "glossary": [
+    { "term": "Gain medium", "definition": "The material inside a laser that makes the light stronger as it passes through." },
+    { "term": "Organic laser", "definition": "A laser whose gain medium is an organic material, such as a dye." },
+    { "term": "Thermal lensing", "definition": "When uneven heating makes a material change how it focuses light." }
+  ],
+  "researchImage": {
+    "path": "assets/chenais-films.jpg",
+    "author": "Stepan Kutsiy et al.",
+    "description": "Graphs of light absorbed and emitted by dye-doped plastic films, with inset photos of the glowing films",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12284858/figure/fig7/",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "modifications": "Figure 7 from Inorganic Chemistry (2025), reproduced without changes. Chénais co-authored the study."
+  },
+  "sources": [
+    { "title": "Organic laser paper: Rabbani-Haghighi et al., laser emission from a dye-doped film (2010)", "url": "https://arxiv.org/abs/1006.1083", "originalStudy": true },
+    { "title": "Tunable laser paper: Mhibik et al., organic laser with replaceable dye films (2013, author manuscript)", "url": "https://arxiv.org/abs/1405.1704", "originalStudy": true },
+    { "title": "Crystal laser paper: Chénais et al., Thermal Lensing in Diode-Pumped Ytterbium Lasers, Part I (2004)", "url": "https://doi.org/10.1109/JQE.2004.833198", "originalStudy": true },
+    { "title": "Dye films paper: Kutsiy et al., the study featured in the research image (2025, full text)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12284858/", "originalStudy": true },
+    { "title": "French national thesis catalogue: Sébastien Chénais’s doctorate (2002)", "url": "https://theses.fr/2002PA112312" },
+    { "title": "FUN-MOOC: Sébastien Chénais’s teaching profile", "url": "https://www.fun-mooc.fr/fr/contributeurs/sebastien-chenais/" },
+    { "title": "Université Paris Cité: optics outreach event and academic roles (2022)", "url": "https://u-paris.fr/%C3%A9v%C3%A8nement/conference-dalain-aspect-prix-nobel-de-physique-2022" },
+    { "title": "FUN-MOOC: La Physique : vive[z] l’expérience !, course and teaching team", "url": "https://www.fun-mooc.fr/fr/cours/la-physique-vivez-lexperience/" },
+    { "title": "Société Française d’Optique: Arnulf-Françon prize and Atouts Sciences", "url": "https://www.sfoptique.org/pages/la-sfo-notre-societe-savante/prix-sfo/le-prix-arnulf-francon.html" },
+    { "title": "Candidate evidence: Druon et al., ytterbium-doped crystal lasers (2002)", "url": "https://iogs.hal.science/hal-00761453v1" }
+  ]
+}

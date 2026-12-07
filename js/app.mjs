@@ -1,11 +1,6 @@
 import { createRun, completeGame, answerIdentity } from './game.mjs';
 import { loadSaved, saveResult, savePreferences, clearSaved } from './storage.mjs';
-import * as loop from './minigames/loop.mjs';
-import * as revisions from './minigames/revisions.mjs';
-import * as mascot from './minigames/mascot.mjs';
-import * as system from './minigames/system.mjs';
-
-const modules = { loop, revisions, mascot, system };
+import { caseFiles, modules, validateChapter } from './chapters.mjs';
 const $ = (selector, root = document) => root.querySelector(selector);
 const screen = $('#screen');
 const notebook = $('#notebook-dialog');
@@ -13,11 +8,14 @@ const bonus = $('#bonus-dialog');
 const settings = $('#settings-dialog');
 const debug = new URLSearchParams(location.search).get('debug') === '1';
 const base = new URL('../', import.meta.url);
+const chooseAnotherCaseButton = '<button type="button" class="button button-primary" data-action="choose-another-case">Choose another case <span aria-hidden="true">↗</span></button>';
 let storage = null;
 try { storage = window.localStorage; } catch { /* Play remains available when storage is blocked. */ }
 let saved = loadSaved(storage);
 let preferences = { ...saved.preferences };
 let chapter;
+let selectedFile;
+let loadGeneration = 0;
 let run = null;
 let activeGame = null;
 let stage = 'intro';
@@ -41,6 +39,15 @@ function warnBeforeLeave(event) {
 }
 
 function updateStatus(shownScore) {
+  $('.case-dashboard').hidden = !chapter;
+  $('#notebook-open').disabled = !chapter;
+  if (!chapter) {
+    $('#notebook-count').textContent = '0';
+    window.removeEventListener('beforeunload', warnBeforeLeave);
+    $('#debug-complete').disabled = true;
+    return;
+  }
+  $('#case-number').textContent = selectedFile.number;
   const original = stage === 'intro' ? saved.results[chapter?.id] : null;
   const finished = stage === 'result' || Boolean(original);
   $('#score').textContent = String(shownScore ?? run?.score ?? original?.score ?? 0).padStart(3, '0');
@@ -78,6 +85,55 @@ function focusTitle() {
   title.focus();
 }
 
+function showCases(focus = true) {
+  loadGeneration++;
+  chapter = null;
+  selectedFile = null;
+  run = null;
+  activeGame = null;
+  revealed = new Set();
+  for (const dialog of [notebook, bonus]) if (dialog.open) dialog.close();
+  $('#notebook-content').replaceChildren();
+  $('#bonus-content').replaceChildren();
+  document.title = 'The Curious Files — Science Mystery';
+  replaceScreen(`<header class="section-heading"><p class="eyebrow">THE ARCHIVE / CASE FILES</p><h1 id="screen-title">Choose a case</h1><p class="lead">Four fragments. One curious mind. Open any file and follow the evidence. Each identity is revealed when you solve the case.</p></header><div class="case-list" id="case-list"></div>`, 'chooser');
+  for (const file of caseFiles) {
+    const original = saved.results[file.id];
+    const card = document.createElement('article');
+    card.className = original ? 'case-card is-solved' : 'case-card';
+    card.dataset.caseId = file.id;
+    card.innerHTML = `<p class="eyebrow"></p><h2></h2><p class="case-description"></p><p class="case-summary"></p><div class="result-actions"><button type="button" class="button button-primary" data-action="select-case">Open case file <span aria-hidden="true">↗</span></button></div>`;
+    const status = $('.eyebrow', card);
+    status.textContent = `CASE ${file.number}${original ? '' : ' / IDENTITY UNKNOWN'}`;
+    $('h2', card).textContent = file.title;
+    $('.case-description', card).textContent = file.description;
+    const summary = $('.case-summary', card);
+    if (original) {
+      status.insertAdjacentHTML('beforeend', ' <span class="case-closed-stamp">CASE CLOSED</span>');
+      summary.innerHTML = '<strong class="case-solved-name"></strong><span>Original score: <strong></strong></span>';
+      $('.case-solved-name', summary).textContent = file.identity;
+      $('span strong', summary).textContent = `${original.score} / 350`;
+    } else {
+      summary.textContent = 'Four exhibits · 350 points · No timer';
+    }
+    const open = $('[data-action="select-case"]', card);
+    open.dataset.caseId = file.id;
+    open.setAttribute('aria-label', `Open case ${file.number}`);
+    if (original && file.bonus) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'button button-bonus';
+      button.dataset.action = 'case-bonus';
+      button.dataset.caseId = file.id;
+      button.innerHTML = '<span aria-hidden="true">✦</span> Bonus evidence';
+      open.before(button);
+    }
+    $('#case-list').append(card);
+  }
+  updateStatus();
+  if (focus) focusTitle();
+}
+
 function renderIntro(focus = false) {
   run = null;
   activeGame = null;
@@ -86,17 +142,17 @@ function renderIntro(focus = false) {
   document.title = 'The Curious Files — Science Mystery';
   replaceScreen(`
     <article class="case-dossier" aria-labelledby="screen-title">
-      <span class="dossier-folder-tab">CASE 001</span>
+      <span class="dossier-folder-tab">CASE ${selectedFile.number}</span>
       <div class="dossier-cover-line"><span>DEPARTMENT OF CURIOUS THINGS</span><span>SCIENCE / SPECIAL INQUIRY</span></div>
       <div class="dossier-layout">
         <section class="dossier-report" aria-label="Case briefing">
-          <div class="dossier-report-heading"><p class="dossier-kicker">Investigation report</p><span>001 / A</span></div>
+          <div class="dossier-report-heading"><p class="dossier-kicker">Investigation report</p><span>${selectedFile.number} / A</span></div>
           <p class="dossier-field-label">Case title</p>
           <h1 id="screen-title"></h1>
           <dl class="dossier-facts">
             <div><dt>Status</dt><dd>${original ? 'Case solved' : 'Open investigation'}</dd></div>
             <div><dt>Identity</dt><dd id="dossier-identity"></dd></div>
-            <div><dt>Objective</dt><dd>Identify the mystery creator.</dd></div>
+            <div><dt>Objective</dt><dd>Identify the mystery ${selectedFile.subject}.</dd></div>
             <div><dt>Evidence</dt><dd>Four recovered exhibits.</dd></div>
           </dl>
           <h2 class="dossier-field-label">Case summary</h2>
@@ -124,13 +180,30 @@ function renderIntro(focus = false) {
           <div class="overview-stat"><strong>350</strong><span>points to discover</span></div>
           <div class="overview-stat"><strong>∞</strong><span>chances to get it right</span></div>
         </div>
-        <div class="dossier-open"><p class="quiet">Take your time. No timer. No rush.</p><button type="button" class="button button-primary" data-action="start" id="open-case">${original ? 'Replay case' : 'Open case file'} <span aria-hidden="true">↗</span></button></div>
+        <div class="dossier-open">
+          <p class="quiet">Take your time. No timer. No rush.</p>
+          <div class="result-actions">
+            <button type="button" class="button button-primary" data-action="start" id="open-case">${original ? 'Replay case' : 'Open case file'} <span aria-hidden="true">↗</span></button>
+            ${original ? chooseAnotherCaseButton : ''}
+          </div>
+        </div>
         <section class="original-panel" id="original-panel" hidden><p id="original-result"></p><button type="button" class="button button-small" data-action="view-saved">View solved case</button><button type="button" class="button button-bonus" data-action="bonus" hidden><span aria-hidden="true">✦</span> Bonus evidence</button></section>
       </footer>
     </article>`, 'intro');
   $('#screen-title').textContent = chapter.title;
   $('#case-intro').textContent = chapter.intro;
   $('#dossier-identity').textContent = original ? chapter.identityAnswer : 'Unknown';
+  if (chapter.previews) {
+    document.querySelectorAll('.dossier-slip').forEach((slip, index) => {
+      const preview = chapter.previews[index];
+      slip.replaceChildren();
+      for (const [tag, text] of [['figcaption', preview.title], ['code', preview.text], ['p', preview.detail]]) {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        slip.append(element);
+      }
+    });
+  }
   if (original) {
     $('#original-panel').hidden = false;
     $('#original-result').textContent = `Original result: ${original.score} / 350. Your first completed case is safely kept.`;
@@ -156,15 +229,16 @@ function renderPuzzle() {
   $('#puzzle-instructions').textContent = game.instructions;
   const container = $('#puzzle');
   container.dataset.type = game.type;
-  cleanup = modules[game.type].mount(container, game, () => acceptPuzzle(game));
+  const currentRun = run;
+  cleanup = modules[game.type].mount(container, game, () => { if (run === currentRun) acceptPuzzle(game); });
   updateStatus();
   focusTitle();
 }
 
 function acceptPuzzle(game) {
-  if (stage !== 'puzzle' || !completeGame(run, game.id)) return;
+  if (stage !== 'puzzle' || !run || !completeGame(run, game.id)) return;
   stage = 'solved';
-  $('#puzzle').querySelectorAll('button, input').forEach(control => { control.disabled = true; });
+  $('#puzzle').querySelectorAll('button, input, select').forEach(control => { control.disabled = true; });
   screen.insertAdjacentHTML('beforeend', `<section class="success-panel" aria-label="Evidence restored"><div><strong>Evidence restored. +${300 / run.order.length} points.</strong><p>Every fragment has a story. Here is the one behind this exhibit.</p></div><button type="button" class="button button-primary" data-action="story">Read the story</button></section>`);
   if (preferences.sound) {
     audio ??= new Audio(new URL('assets/success.wav', base).href);
@@ -210,15 +284,16 @@ function renderClue() {
       <div id="clue-slot"></div><button type="button" class="button button-primary" data-action="continue"></button><p class="quiet">Find this clue and its story again in your evidence notebook.</p>
     </div>`, 'clue');
   $('#clue-slot').append(clueCard(activeGame, revealed.size));
-  $('[data-action="continue"]').textContent = revealed.size === chapter.games.length ? 'Identify the creator' : 'Continue';
+  $('[data-action="continue"]').textContent = revealed.size === chapter.games.length ? `Identify the ${selectedFile.subject}` : 'Continue';
   updateStatus();
   focusTitle();
 }
 
 function renderIdentity() {
+  const prompt = chapter.identityProfiles ? 'Compare your clues with the candidate profiles.' : 'Bring your clues together.';
   replaceScreen(`
-    <header class="section-heading"><p class="eyebrow">THE FINAL CONNECTION</p><h1 id="screen-title">Who is behind it all?</h1><p class="lead">Four fragments, one person. Bring your clues together and choose the mystery creator. A correct first answer earns 50 bonus points.</p></header>
-    <div class="identity-layout"><section class="identity-clues" id="identity-clues" aria-label="Your four collected clues"></section><section><div class="identity-options" id="identity-options" role="group" aria-label="Choose the mystery creator"></div><p class="feedback" id="identity-feedback" role="status" aria-live="polite"></p><p class="quiet">No rush. If you get it wrong, you can try again.</p></section></div>`, 'identity');
+    <header class="section-heading"><p class="eyebrow">THE FINAL CONNECTION</p><h1 id="screen-title">Who is behind it all?</h1><p class="lead">Four fragments, one person. ${prompt} Choose the mystery ${selectedFile.subject}. A correct first answer earns 50 bonus points.</p></header>
+    <div class="identity-layout"><section class="identity-clues" id="identity-clues" aria-label="Your four collected clues"></section><section><div class="identity-options" id="identity-options" role="group" aria-label="Choose the mystery ${selectedFile.subject}"></div><p class="feedback" id="identity-feedback" role="status" aria-live="polite"></p><p class="quiet">No rush. If you get it wrong, you can try again.</p></section></div>`, 'identity');
   run.order.forEach((id, index) => {
     $('#identity-clues').append(clueCard(chapter.games.find(game => game.id === id), index + 1));
   });
@@ -227,6 +302,16 @@ function renderIdentity() {
     button.type = 'button';
     button.className = 'button identity-option';
     button.textContent = name;
+    const profile = chapter.identityProfiles?.find(profile => profile.name === name);
+    if (profile) {
+      const description = document.createElement('small');
+      description.className = 'candidate-profile';
+      description.id = `candidate-profile-${chapter.identityChoices.indexOf(name)}`;
+      description.textContent = profile.profile;
+      button.append(description);
+      button.setAttribute('aria-label', name);
+      button.setAttribute('aria-describedby', description.id);
+    }
     button.dataset.action = 'identify';
     button.dataset.choice = name;
     $('#identity-options').append(button);
@@ -271,14 +356,22 @@ function externalLink(text, url) {
 }
 
 function renderResult(score, message) {
+  const image = chapter.portrait ?? chapter.researchImage;
+  const imageLabel = chapter.researchImage ? 'Research image' : 'Portrait';
   replaceScreen(`
     <section class="result-banner"><div><p class="eyebrow">CASE CLOSED / CURIOSITY REWARDED</p><h2 id="rating"></h2></div><div class="result-total"><strong class="result-score"></strong><span>/ 350</span></div></section>
     <div class="reveal-layout">
-      <figure class="portrait-frame"><img id="portrait" width="255" height="345" alt=""><p class="portrait-fallback" id="portrait-fallback" hidden>Portrait unavailable. The case is still solved.</p><figcaption id="portrait-caption"></figcaption></figure>
+      <figure class="portrait-frame${chapter.researchImage ? ' research-image' : ''}"><img id="portrait" width="255" height="345" alt=""><p class="portrait-fallback" id="portrait-fallback" hidden>${imageLabel} unavailable. The case is still solved.</p><figcaption id="portrait-caption"></figcaption></figure>
       <section class="reveal-copy"><p class="eyebrow">THE MIND BEHIND THE MYSTERY</p><h1 id="screen-title"></h1><p id="biography"></p><div class="achievements" id="achievements"></div></section>
     </div>
     <figure class="original-quote"><blockquote id="original-quote"></blockquote><figcaption id="quote-context"></figcaption></figure>
-    <div class="result-actions"><button type="button" class="button button-primary" data-action="start">Replay case <span aria-hidden="true">↗</span></button><button type="button" class="button button-secondary" data-action="notebook">Revisit the evidence</button><button type="button" class="button button-bonus" data-action="bonus" hidden><span aria-hidden="true">✦</span> Bonus evidence</button><button type="button" class="button button-secondary" data-action="home">Back to case file</button></div>
+    <div class="result-actions">
+      <button type="button" class="button button-primary" data-action="start">Replay case <span aria-hidden="true">↗</span></button>
+      ${chooseAnotherCaseButton}
+      <button type="button" class="button button-secondary" data-action="notebook">Revisit the evidence</button>
+      <button type="button" class="button button-bonus" data-action="bonus" hidden><span aria-hidden="true">✦</span> Bonus evidence</button>
+      <button type="button" class="button button-secondary" data-action="home">Back to case file</button>
+    </div>
     <p class="quiet" id="saved-status" role="status"></p>
     <details class="case-glossary">
       <summary>Case glossary</summary>
@@ -288,6 +381,10 @@ function renderResult(score, message) {
         <div><dt>Open source</dt><dd>Software with a license that allows people to use, study, change, and share its source code—the instructions used to build it.</dd></div>
         <div><dt>Version control</dt><dd>A way to record changes to files over time, compare earlier versions, and work with other people on the same project. Git is a version-control tool.</dd></div>
       </dl>
+      ${chapter.sources.some(source => source.originalStudy) ? `
+        <h2>Original studies</h2>
+        <ul id="original-studies"></ul>
+        <p class="quiet">Study links open in a new tab and need an internet connection.</p>` : ''}
     </details>
     <details class="sources"><summary>Sources, credits &amp; the finer details</summary><ul id="source-list"></ul><p id="portrait-credit"></p><p>Illustrations and feedback sound were made for this game. Historical sources open in a new tab and need an internet connection; gameplay does not.</p></details>`, 'result');
   $('#rating').textContent = score === 350 ? 'Master detective.' : 'Case solved.';
@@ -297,14 +394,28 @@ function renderResult(score, message) {
   $('#saved-status').textContent = message;
   $('#original-quote').textContent = `“${chapter.quote}”`;
   $('#quote-context').textContent = chapter.quoteContext;
+  if (chapter.glossary) {
+    const glossary = $('.case-glossary dl');
+    glossary.replaceChildren();
+    for (const item of chapter.glossary) {
+      const entry = document.createElement('div');
+      const term = document.createElement('dt');
+      term.textContent = item.term;
+      const definition = document.createElement('dd');
+      definition.textContent = item.definition;
+      entry.append(term, definition);
+      glossary.append(entry);
+    }
+  }
   const portrait = $('#portrait');
-  portrait.alt = chapter.portrait.description;
+  const portraitFallback = $('#portrait-fallback');
+  portrait.alt = image.description;
   portrait.addEventListener('error', () => {
     portrait.hidden = true;
-    $('#portrait-fallback').hidden = false;
+    portraitFallback.hidden = false;
   }, { once: true });
-  portrait.src = new URL(chapter.portrait.path, base).href;
-  $('#portrait-caption').textContent = `Portrait: ${chapter.portrait.author} / ${chapter.portrait.license}`;
+  portrait.src = new URL(image.path, base).href;
+  $('#portrait-caption').textContent = `${imageLabel}: ${image.author} / ${image.license}`;
   for (const item of chapter.achievements) {
     const article = document.createElement('article');
     article.className = 'achievement';
@@ -317,15 +428,17 @@ function renderResult(score, message) {
     article.append(year, title, text);
     $('#achievements').append(article);
   }
+  const originalStudies = $('#original-studies');
   for (const source of chapter.sources) {
     const item = document.createElement('li');
     item.append(externalLink(source.title, source.url));
     $('#source-list').append(item);
+    if (source.originalStudy) originalStudies.append(item.cloneNode(true));
   }
-  $('#portrait-credit').append(`Portrait by ${chapter.portrait.author}. `,
-    externalLink('Image source', chapter.portrait.source), ' · ',
-    externalLink(chapter.portrait.license, chapter.portrait.licenseUrl),
-    `. ${chapter.portrait.modifications}`);
+  $('#portrait-credit').append(`${imageLabel} by ${image.author}. `,
+    externalLink('Image source', image.source), ' · ',
+    externalLink(image.license, image.licenseUrl),
+    `. ${image.modifications}`);
   document.title = `${chapter.identityAnswer} — The Curious Files`;
   updateStatus(score);
   focusTitle();
@@ -404,73 +517,36 @@ function openNotebook() {
 
 function returnHome() {
   if (run && !run.finished && !window.confirm('Leave this unfinished case? Your current run will be lost. Completed results and preferences will stay saved.')) return;
-  renderIntro(true);
+  if (chapter) renderIntro(true);
+  else showCases();
 }
 
-function validateChapter(value) {
-  const text = item => typeof item === 'string' && item.length > 0;
-  const https = url => {
-    if (!text(url)) return false;
-    try { return new URL(url).protocol === 'https:'; } catch { return false; }
-  };
-  if (!value || !/^[a-z0-9-]+$/.test(value.id) || !text(value.title) || !text(value.intro)
-      || !Array.isArray(value.games) || value.games.length !== 4
-      || new Set(value.games.map(game => game?.id)).size !== 4
-      || new Set(value.games.map(game => game?.type)).size !== 4
-      || !Array.isArray(value.identityChoices) || new Set(value.identityChoices).size !== 4
-      || !value.identityChoices.every(text) || !value.identityChoices.includes(value.identityAnswer)
-      || !text(value.biography) || !Array.isArray(value.achievements)
-      || !value.achievements.every(item => text(item.year) && text(item.title) && text(item.text))
-      || !text(value.quote) || !text(value.quoteContext)
-      || !Array.isArray(value.sources) || !value.sources.every(source => text(source.title) && https(source.url))
-      || !value.portrait || !text(value.portrait.path) || value.portrait.path.startsWith('/')
-      || new URL(value.portrait.path, base).origin !== location.origin
-      || !['author', 'description', 'license', 'modifications'].every(key => text(value.portrait[key]))
-       || !https(value.portrait.source) || !https(value.portrait.licenseUrl)) throw new Error('Invalid chapter data');
-  const evidence = value.bonusEvidence;
-  if (evidence !== undefined && (!evidence || !text(evidence.title) || !text(evidence.introduction)
-      || !Array.isArray(evidence.items) || !evidence.items.length
-      || !evidence.items.every(item => item && text(item.title) && text(item.context)
-        && Array.isArray(item.quotes) && item.quotes.length && item.quotes.every(text)
-        && item.source && text(item.source.title)
-        && (item.source.url === undefined || https(item.source.url))))) throw new Error('Invalid bonus evidence');
-  for (const game of value.games) {
-    if (!['id', 'title', 'artifact', 'instructions', 'explanation', 'clue'].every(key => text(game[key]))
-        || !text(game.type) || !Object.hasOwn(modules, game.type) || !game.config) throw new Error('Invalid puzzle data');
-    const config = game.config;
-    if (game.type === 'loop' && (!Array.isArray(config.correctOrder) || config.correctOrder.length !== 2
-        || !Array.isArray(config.commands) || config.commands.length !== 2 || !text(config.message)
-        || !config.correctOrder.every(id => config.commands.some(command => command.id === id && text(command.label) && text(command.description))))) throw new Error('Invalid loop');
-    if (game.type === 'revisions' && (!Array.isArray(config.base) || config.base.length !== 2 || !config.base.every(text)
-        || !Array.isArray(config.target) || config.target.length !== 2 || !config.target.every(text)
-        || !Array.isArray(config.cards) || config.cards.length !== 3
-        || !config.cards.every(card => text(card.id) && text(card.title) && text(card.text) && text(card.description) && [0, 1].includes(card.line)))) throw new Error('Invalid revisions');
-    if (game.type === 'mascot' && (!text(config.note) || !config.options || !config.correct
-        || !['posture', 'expression', 'shape'].every(key => Array.isArray(config.options[key])
-          && config.options[key].every(option => text(option.value) && text(option.label))
-           && config.options[key].some(option => option.value === config.correct[key])))) throw new Error('Invalid mascot');
-    if (game.type === 'system' && (!Array.isArray(config.parts) || config.parts.length !== 3
-        || !config.parts.every(part => part && text(part.id) && text(part.label) && text(part.description))
-        || new Set(config.parts.map(part => part.id)).size !== 3
-        || new Set(config.parts.map(part => part.label)).size !== 3
-        || !Array.isArray(config.jobs) || config.jobs.length !== 3
-        || !config.jobs.every(job => job && text(job.id) && text(job.label) && config.parts.some(part => part.id === job.part))
-        || new Set(config.jobs.map(job => job.id)).size !== 3
-        || new Set(config.jobs.map(job => job.label)).size !== 3
-        || new Set(config.jobs.map(job => job.part)).size !== 3)) throw new Error('Invalid system');
-  }
-}
-
-async function loadChapter() {
+async function loadChapter(id = selectedFile?.id, openBonus = false) {
+  const file = caseFiles.find(file => file.id === id);
+  if (!file) return;
+  const generation = ++loadGeneration;
+  selectedFile = file;
+  chapter = null;
+  run = null;
+  activeGame = null;
+  revealed = new Set();
+  replaceScreen('<div class="loading-state"><p class="eyebrow">OPENING THE CASE</p><h1 id="screen-title">Gathering the evidence…</h1><p>You can return to Case files while this drawer opens.</p></div>', 'loading');
+  updateStatus();
   try {
-    const response = await fetch(new URL('data/chapter.json', base), { cache: 'no-store' });
+    const response = await fetch(new URL(file.path, base), { cache: 'no-store' });
     if (!response.ok) throw new Error(`Chapter request failed: ${response.status}`);
     const value = await response.json();
-    validateChapter(value);
+    if (generation !== loadGeneration) return;
+    validateChapter(value, base);
+    if (value.id !== file.id) throw new Error('Wrong case file');
     chapter = value;
-    renderIntro();
+    renderIntro(true);
+    if (openBonus) openBonusEvidence();
   } catch {
+    if (generation !== loadGeneration) return;
     replaceScreen(`<div class="loading-state"><p class="eyebrow">AN ARCHIVE DRAWER IS STUCK</p><h1 id="screen-title">Case file unavailable</h1><p>The chapter could not be loaded. Check that the game files are complete and the local Python server is running. Your saved data has not been changed.</p><button type="button" class="button button-primary" data-action="retry">Retry loading</button></div>`, 'error');
+    updateStatus();
+    focusTitle();
   }
 }
 
@@ -478,6 +554,8 @@ screen.addEventListener('click', event => {
   const button = event.target.closest('button[data-action]');
   if (!button || button.disabled) return;
   switch (button.dataset.action) {
+    case 'select-case': loadChapter(button.dataset.caseId); break;
+    case 'case-bonus': loadChapter(button.dataset.caseId, true); break;
     case 'retry': button.disabled = true; loadChapter(); break;
     case 'start': startRun(); break;
     case 'story': if (stage === 'solved') renderStory(); break;
@@ -487,13 +565,18 @@ screen.addEventListener('click', event => {
     case 'notebook': openNotebook(); break;
     case 'bonus': openBonusEvidence(); break;
     case 'home': returnHome(); break;
+    case 'choose-another-case': showCases(); break;
     case 'view-saved': renderResult(saved.results[chapter.id].score, 'Your original completed result. Replaying will not change it.'); break;
   }
 });
 $('#home-link').addEventListener('click', event => {
-  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !chapter) return;
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   returnHome();
+});
+$('#cases-open').addEventListener('click', () => {
+  if (run && !run.finished && !window.confirm('Leave this unfinished case? Your current run will be lost. Completed results and preferences will stay saved.')) return;
+  showCases();
 });
 $('#notebook-open').addEventListener('click', openNotebook);
 $('#notebook-close').addEventListener('click', () => notebook.close());
@@ -531,6 +614,7 @@ $('#clear-saved').addEventListener('click', () => {
   applyTheme();
   settings.close();
   if (chapter) renderIntro(true);
+  else showCases();
   notice('This game’s saved data has been cleared. Browser cache and history were not changed.');
 });
 $('#debug-panel').hidden = !debug;
@@ -539,4 +623,4 @@ $('#debug-complete').addEventListener('click', () => {
 });
 applyTheme();
 notice(saved.warning);
-loadChapter();
+showCases(false);

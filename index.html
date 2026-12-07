@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#191d1b">
-  <meta name="description" content="Four curious exhibits. One mystery creator. An interactive science detective case.">
+  <meta name="description" content="Choose a mystery case. Restore four exhibits and uncover a curious mind. An interactive science detective game.">
   <title>The Curious Files — Science Mystery</title>
   <link rel="icon" href="./favicon.ico" sizes="32x32">
   <link rel="stylesheet" href="./styles.css">
@@ -19,15 +19,28 @@
         <span>THE CURIOUS FILES<small>DETECTIVE WORK. CURIOUS SCIENCE.</small></span>
       </a>
       <nav class="header-tools" aria-label="Case tools">
-        <button type="button" class="tool-button" id="notebook-open" aria-label="Evidence notebook"><span aria-hidden="true">▤</span> <span>Evidence notebook</span><span class="count-badge" id="notebook-count" aria-hidden="true">0</span></button>
-        <button type="button" class="tool-button" id="settings-open" aria-label="Settings"><span aria-hidden="true">⚙</span> <span>Settings</span></button>
+        <button type="button" class="tool-button" id="cases-open" aria-label="Choose a case">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 19l3-8h16l-3 8Z"/></svg>
+          <span>Case files</span>
+        </button>
+        <button type="button" class="tool-button" id="notebook-open" aria-label="Evidence notebook">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M8 8h8m-8 4h8m-8 4h8"/></svg>
+          <span>Evidence notebook</span><span class="count-badge" id="notebook-count" aria-hidden="true">0</span>
+        </button>
+        <button type="button" class="tool-button" id="settings-open" aria-label="Settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 3h4l.6 2.4 1.5.9 2.4-.7 2 3.4-1.7 1.8v2.4l1.7 1.8-2 3.4-2.4-.7-1.5.9L14 21h-4l-.6-2.4-1.5-.9-2.4.7-2-3.4 1.7-1.8v-2.4L3.5 9l2-3.4 2.4.7 1.5-.9Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          <span>Settings</span>
+        </button>
       </nav>
     </header>
 
-    <section class="case-dashboard" aria-labelledby="case-file-title">
+    <section class="case-dashboard" aria-labelledby="case-file-title" hidden>
       <span class="dossier-tab" aria-hidden="true">INVESTIGATION RECORD</span>
       <div class="case-status" aria-label="Chapter status">
-        <div class="case-reference"><div class="case-identity"><p class="case-label">YOUR CURRENT DOSSIER</p><h2 id="case-file-title">Case file <span>001</span></h2></div><span class="case-state" id="phase-label">UNOPENED</span></div>
+        <div class="case-reference"><div class="case-identity"><p class="case-label">YOUR CURRENT DOSSIER</p><h2 id="case-file-title">Case file <span id="case-number">001</span></h2></div><span class="case-state" id="phase-label">UNOPENED</span></div>
         <div class="scoreboard"><span>SCORE</span><strong id="score" aria-live="polite">000</strong><span>/ 350</span></div>
       </div>
       <div class="progress-strip">

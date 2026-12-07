@@ -1,0 +1,114 @@
+{
+  "id": "case-003",
+  "title": "Impossible by Design",
+  "intro": "A strip gets wider when pulled. A lattice shrinks when warmed. Four lab records arrived without an author's name. Run the tests, recover their stories, and find the researcher behind all four.",
+  "previews": [
+    { "title": "Exhibit / the stretch test", "text": "PULL → WIDER?", "detail": "The side guides are moving the wrong way. Or are they?" },
+    { "title": "Exhibit / the missing shadow", "text": "SAME OBJECT · DIFFERENT SCANS", "detail": "Two scans make a fair comparison. Which ones?" }
+  ],
+  "games": [
+    {
+      "id": "stretch",
+      "type": "stretch",
+      "title": "Longer. And wider?",
+      "artifact": "Recovered fragment / tensile test",
+      "instructions": "The grips pull left and right. Use the lab note to predict what happens to the sample's width, measured from top to bottom. Set the side guides and test your prediction.",
+      "config": {
+        "note": "The tiles pivot where their corners are pinned together. As the grips move apart, the middle gap opens and the outer corners swing away from the horizontal centre line."
+      },
+      "explanation": "A rubber band usually gets narrower when you stretch it. An auxetic structure can do the opposite: it gets wider sideways as it gets longer. The arrangement of its parts makes this possible. In 2022, the mystery scientist helped prepare tiny 3D-printed structures for a study of this behaviour under compression. Your stretch bench illustrates the idea; it does not reproduce that experiment.",
+      "clue": "At FEMTO-ST in Besançon, the mystery scientist co-authored a 2022 study of 3D-printed auxetic structures."
+    },
+    {
+      "id": "thermal",
+      "type": "thermal",
+      "title": "The sample that shrank",
+      "artifact": "Recovered fragment / heat test",
+      "instructions": "One of these samples contracts when heated. Turn on the heater, compare each sample with its own starting length, and log the one that got shorter.",
+      "config": {
+        "samples": [
+          { "id": "a", "label": "Sample A", "cool": 64, "warm": 70 },
+          { "id": "b", "label": "Sample B", "cool": 90, "warm": 81 },
+          { "id": "c", "label": "Sample C", "cool": 78, "warm": 78 }
+        ]
+      },
+      "explanation": "In the real study, both components expanded when heated. The beams bent, and the joints rotated inward. That motion outweighed the expansion of the parts, so the whole lattice got shorter. The team also made a version whose length barely changed. The readings in your test are invented to make these patterns easy to see.",
+      "clue": "The mystery scientist co-authored a 2017 Karlsruhe study of lattices that got shorter when heated."
+    },
+    {
+      "id": "cloaking",
+      "type": "cloaking",
+      "title": "Did the shell make a difference?",
+      "artifact": "Recovered fragment / light detector",
+      "instructions": "Does adding a shell reduce the shadow? Find two runs where only the shell changes. Use one as the control and the other as the test.",
+      "config": {
+        "scans": [
+          { "id": "a", "label": "Scan A", "medium": "clear-air", "shell": true, "shadow": 76 },
+          { "id": "b", "label": "Scan B", "medium": "cloudy-liquid", "shell": false, "shadow": 48 },
+          { "id": "c", "label": "Scan C", "medium": "cloudy-liquid", "shell": true, "shadow": 10 }
+        ]
+      },
+      "explanation": "The team photographed the light emerging from the tank and compared brightness across each image. In the cloudy liquid, the shell helped light reach the region behind the object, leaving only a small brightness variation. The same shell still cast a shadow in clear air. Comparing a bare object and a shelled object in the same liquid isolates the shell's effect. The game's readings are illustrative.",
+      "clue": "The mystery scientist co-authored a 2014 study on hiding an object's shadow in a liquid that scatters light."
+    },
+    {
+      "id": "shock",
+      "type": "shock",
+      "title": "One squeeze, then another",
+      "artifact": "Recovered fragment / compression footage",
+      "instructions": "Put the three frames of a reusable shock absorber in order. Start before the press moves, then follow what happens under load and after release. Tap a selected frame again to take it off the tape.",
+      "config": {
+        "frames": [
+          { "id": "recovered", "label": "Shape restored", "observation": "The press is lifted. The lattice has sprung back." },
+          { "id": "ready", "label": "No load", "observation": "The test is about to start. The lattice is untouched." },
+          { "id": "loaded", "label": "Load applied", "observation": "The press is down. The structure buckles under the load." }
+        ]
+      },
+      "explanation": "Some shock absorbers are crushed and must be replaced. The team tested tiny lattices whose inner parts buckled under pressure and could recover after unloading. During each cycle, some mechanical energy was dissipated. The research showed the principle in small test structures; your animation is a simplified demonstration.",
+      "clue": "The mystery scientist co-authored a 2016 study on lightweight lattices designed as reusable shock absorbers."
+    }
+  ],
+  "identityChoices": ["Gwenn Ulliac", "Martin Wegener", "Muamer Kadic", "Robert Schittny"],
+  "identityProfiles": [
+    { "name": "Gwenn Ulliac", "profile": "At FEMTO-ST, helped print samples for the 2022 auxetics study. Also co-authored a 2022 study that used light to measure properties of 3D-printed materials." },
+    { "name": "Martin Wegener", "profile": "At Karlsruhe, co-authored the 2014 light-cloaking study, the 2016 reusable shock absorber study and the 2017 work on lattices that shrink when heated." },
+    { "name": "Muamer Kadic", "profile": "Co-authored the 2014 light-cloaking, 2016 reusable shock absorber and 2017 heat-shrinking lattice studies at Karlsruhe, and the 2022 auxetics study at FEMTO-ST." },
+    { "name": "Robert Schittny", "profile": "At Karlsruhe, co-authored the 2014 light-cloaking study. Also studied how to steer heat around an object in 2013 and co-authored a separate auxetics paper in 2014." }
+  ],
+  "identityAnswer": "Muamer Kadic",
+  "biography": "Muamer Kadic earned a PhD in Physics in 2011 at Aix-Marseille University and the Institut Fresnel. He went on to work on metamaterials at Karlsruhe Institute of Technology and at FEMTO-ST in Besançon. He has been a full professor at SUPMICROTECH since 2025. His research asks how the design of a structure can change the way it moves, bends or affects waves.",
+  "achievements": [
+    { "year": "2014", "title": "A much weaker shadow", "text": "Helped demonstrate light cloaking in a scattering liquid, where a shell can make an object's shadow much less visible." },
+    { "year": "2016 / 2017", "title": "Geometry changes the rules", "text": "Co-authored tests on tiny lattices that recover after buckling and on lattices that contract when heated." },
+    { "year": "2022", "title": "3D-printed auxetics", "text": "Helped prepare samples for a study showing how some designed structures can switch their sideways response under compression." }
+  ],
+  "quote": "In artificial crystals called metamaterials, thermal expansion can be controlled by structure.",
+  "quoteContext": "Qu, Kadic, Naber and Wegener, Scientific Reports (2017), CC BY 4.0.",
+  "glossary": [
+    { "term": "Metamaterial", "definition": "An engineered structure whose arrangement gives it properties its ingredients do not show on their own." },
+    { "term": "Auxetic", "definition": "Describes a material or structure that gets wider in a sideways direction when stretched." },
+    { "term": "Buckling", "definition": "A sudden change in shape under a push, like a ruler bowing when you press its ends together." }
+  ],
+  "researchImage": {
+    "path": "assets/kadic-lattices.jpg",
+    "author": "Jingyuan Qu, Muamer Kadic, Andreas Naber and Martin Wegener",
+    "description": "Electron micrographs comparing the control lattice and the two-component lattice used in the heat experiment",
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5228033/figure/f2/",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "modifications": "Figure 2 from Scientific Reports 7, 40643 (2017), reproduced without changes."
+  },
+  "sources": [
+    { "title": "Auxetics paper: Wang et al., 3D Auxetic Metamaterials with Elastically-Stable Continuous Phase Transition (2022, full text)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9731712/", "originalStudy": true },
+    { "title": "Heat paper: Qu et al., Micro-Structured Two-Component 3D Metamaterials with Negative Thermal-Expansion Coefficient from Positive Constituents (2017, full text)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5228033/", "originalStudy": true },
+    { "title": "Cloaking paper: Schittny et al., Invisibility cloaking in a diffusive light scattering medium (Science, 2014)", "url": "https://doi.org/10.1126/science.1254524", "originalStudy": true },
+    { "title": "Shock absorber paper: Frenzel et al., Tailored Buckling Microlattices as Reusable Light-Weight Shock Absorbers (Advanced Materials, 2016)", "url": "https://doi.org/10.1002/adma.201600610", "originalStudy": true },
+    { "title": "KIT summary: light cloaking", "url": "https://www.aph.kit.edu/wegener/english/432_457.php" },
+    { "title": "KIT summary: reusable shock absorbers", "url": "https://www.aph.kit.edu/wegener/english/710_738.php" },
+    { "title": "FEMTO-ST: Muamer Kadic's institutional profile", "url": "https://www.femto-st.fr/en/femto-people/muamerkadic" },
+    { "title": "Muamer Kadic: education and academic career", "url": "https://meta-materials.fr/about-me" },
+    { "title": "Candidate evidence: Ugarak and colleagues, measuring 3D-printed materials with light (2022)", "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9228880/" },
+    { "title": "Candidate evidence: Schittny and colleagues, steering heat (2013)", "url": "https://doi.org/10.1103/PhysRevLett.110.195901" },
+    { "title": "Candidate evidence: Bückmann and colleagues, dilational metamaterials (2014)", "url": "https://doi.org/10.1088/1367-2630/16/3/033032" }
+  ]
+}

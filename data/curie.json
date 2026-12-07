@@ -1,0 +1,123 @@
+{
+  "id": "case-002",
+  "title": "The Invisible Discovery",
+  "intro": "A cautious announcement. A reading that should not be there. An invisible object. Two remarkable awards. Restore four exhibits and identify the scientist who connected them.",
+  "previews": [
+    { "title": "Exhibit / an unexplained excess", "text": "EXPECTED ≠ OBSERVED", "detail": "The biggest reading is not always the biggest mystery." },
+    { "title": "Exhibit / two views", "text": "FRONT + SIDE → ?", "detail": "One hidden object. Two ways to look at it." }
+  ],
+  "games": [
+    {
+      "id": "announcement",
+      "type": "announcement",
+      "title": "Read between the lines",
+      "artifact": "Recovered fragment / discovery announcement",
+      "instructions": "A damaged report mixes evidence with assumptions. Read the recovered note and select exactly two claims that it supports.",
+      "config": {
+        "note": "We believe the substance extracted from the mineral contains a previously unknown metal. If its existence is confirmed, we propose a name honouring the country of origin of one of the researchers.",
+        "claims": [
+          { "id": "homeland", "text": "The proposed name honours a researcher's homeland." },
+          { "id": "metal", "text": "The researchers have already isolated the pure metal." },
+          { "id": "conditional", "text": "The proposed element's existence still needs confirmation." },
+          { "id": "colour", "text": "The proposed name describes the substance's colour." }
+        ],
+        "correct": ["homeland", "conditional"]
+      },
+      "explanation": "In July 1898, the mystery scientist and her research partner announced evidence for a possible new element. They proposed the name polonium after Poland, her homeland, then under foreign rule. Their language was cautious: evidence suggested a discovery, but more work was needed. Your report is a paraphrase, not their original wording.",
+      "clue": "The mystery scientist was born in Warsaw in 1867, in what is now Poland."
+    },
+    {
+      "id": "anomaly",
+      "type": "anomaly",
+      "title": "The reading that does not belong",
+      "artifact": "Recovered fragment / laboratory readings",
+      "instructions": "Three samples have different uranium contents. Compare each observed reading with what its uranium content predicts. Which sample has an excess too large to explain as normal error?",
+      "config": {
+        "tolerance": 2,
+        "samples": [
+          { "id": "a", "label": "Sample A", "expected": 40, "observed": 42 },
+          { "id": "b", "label": "Sample B", "expected": 5, "observed": 18 },
+          { "id": "c", "label": "Sample C", "expected": 60, "observed": 62 }
+        ]
+      },
+      "explanation": "The mineral pitchblende was more radioactive than its uranium content could explain. The mystery scientist suspected another radioactive substance and investigated further with her partner. Their work led to polonium and radium in 1898; obtaining and studying tiny quantities required years of painstaking chemical work. One surprising reading is a reason to investigate, not proof by itself. Your readings are fictional.",
+      "clue": "In 1898, the mystery scientist helped discover two elements: polonium and radium."
+    },
+    {
+      "id": "xray",
+      "type": "xray",
+      "title": "Two views. One hidden object.",
+      "artifact": "Recovered fragment / mobile imaging unit",
+      "instructions": "During World War I, the mystery scientist helped bring mobile X-ray equipment to wounded soldiers. Doctors used X-rays to locate metal fragments. In this simplified model, combine two perpendicular views of one horizontal slice to locate a fragment on the top-down grid. No medical knowledge is needed.",
+      "config": {
+        "rows": [{ "id": "a", "label": "Front" }, { "id": "b", "label": "Middle" }, { "id": "c", "label": "Back" }],
+        "columns": [{ "id": "1", "label": "Left" }, { "id": "2", "label": "Centre" }, { "id": "3", "label": "Right" }],
+        "row": "c",
+        "column": "2"
+      },
+      "explanation": "During World War I, the mystery scientist helped organise vehicles carrying X-ray equipment, bringing imaging closer to wounded soldiers. The images helped surgeons locate metal fragments. She also helped train operators, including young women. X-rays were discovered by another scientist; her contribution was helping put them to work. Your grid is a teaching model, not a historical image or a medical diagnosis.",
+      "clue": "During World War I, the mystery scientist helped bring mobile X-ray services to wounded soldiers."
+    },
+    {
+      "id": "awards",
+      "type": "awards",
+      "title": "The award archive",
+      "artifact": "Recovered fragment / two prize records",
+      "instructions": "Two award records have lost their field and sharing labels. Use the archive note and field guide to restore both records, then submit them together.",
+      "config": {
+        "note": "The 1903 award recognised research into radiation phenomena and was shared among three researchers. Eight years later, one of them received an award alone for discoveries of elements, isolation of radium, and study of its compounds.",
+        "fields": [
+          { "id": "physics", "label": "Physics", "description": "Studies physical phenomena such as radiation and energy." },
+          { "id": "chemistry", "label": "Chemistry", "description": "Studies elements, compounds and their properties." },
+          { "id": "medicine", "label": "Physiology or Medicine", "description": "Recognises discoveries about living systems, health and disease." }
+        ],
+        "records": [
+          { "id": "1903", "year": "1903", "research": "Research into radiation phenomena", "field": "physics", "sharing": "shared" },
+          { "id": "1911", "year": "1911", "research": "Discovery of elements; isolation of radium and study of its compounds", "field": "chemistry", "sharing": "individual" }
+        ]
+      },
+      "explanation": "The mystery scientist shared the 1903 Nobel Prize in Physics with two other researchers for work on radiation phenomena. In 1911, she received the Nobel Prize in Chemistry alone for work involving polonium and radium. She became the first woman Nobel laureate and the first person to receive two Nobel Prizes. The two awards recognised related work from different scientific perspectives.",
+      "clue": "The mystery scientist won Nobel Prizes in two different scientific fields: Physics and Chemistry."
+    }
+  ],
+  "identityChoices": ["Lise Meitner", "Marie Curie", "Dorothy Hodgkin", "Rosalind Franklin"],
+  "identityProfiles": [
+    { "name": "Lise Meitner", "profile": "Born in Vienna in 1878. Physicist who helped explain nuclear fission." },
+    { "name": "Marie Curie", "profile": "Born in Warsaw in 1867. Researched radioactive elements and organised mobile X-ray teams." },
+    { "name": "Dorothy Hodgkin", "profile": "Born in Cairo in 1910. Used X-ray techniques to determine molecular structures; Chemistry Nobel laureate in 1964." },
+    { "name": "Rosalind Franklin", "profile": "Lived from 1920 to 1958. Used X-ray crystallography to investigate DNA and other structures." }
+  ],
+  "identityAnswer": "Marie Curie",
+  "biography": "Born Maria Skłodowska in Warsaw in 1867, Marie Curie moved to Paris to study. With Pierre Curie, she helped discover polonium and radium in 1898. She shared the 1903 Physics Nobel with Pierre and Henri Becquerel, then received the 1911 Chemistry Nobel alone. During World War I, she organised mobile X-ray services and helped train operators. She died in 1934 from aplastic anaemia, likely linked to radiation exposure. Her legacy includes a reminder that scientific progress must go together with protecting the people who do the work.",
+  "achievements": [
+    { "year": "1898", "title": "An unexplained signal becomes a discovery", "text": "Helped discover polonium and radium through systematic measurements and chemical investigation. Discovery and isolation were not one quick step." },
+    { "year": "1903 / 1911", "title": "Two prizes, two fields", "text": "First woman to receive a Nobel Prize and first person to receive two, in Physics and Chemistry." },
+    { "year": "1914–1918", "title": "Science beyond the laboratory", "text": "Helped organise mobile X-ray services during World War I and trained operators to assist care for wounded soldiers." }
+  ],
+  "quote": "I was taught that the way of progress was neither swift nor easy.",
+  "quoteContext": "Marie Curie, quoted in NobelPrize.org's biographical account. Progress took more than one surprising measurement.",
+  "glossary": [
+    { "term": "Hypothesis", "definition": "A proposed explanation that needs to be tested against evidence. A promising idea is not yet a proven conclusion." },
+    { "term": "Radioactivity", "definition": "The spontaneous release of radiation as unstable atomic nuclei change. It cannot reliably be judged by looking at a substance." },
+    { "term": "Radiography", "definition": "Making images using X-rays or other radiation to see internal structures. The game's grid is only a simplified illustration." }
+  ],
+  "portrait": {
+    "path": "assets/curie.jpg",
+    "author": "Henri Manuel",
+    "description": "Portrait of Marie Curie, circa the 1920s",
+    "source": "https://commons.wikimedia.org/wiki/File:Marie_Curie_c._1920s.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "modifications": "Image restored on Wikimedia Commons by FMSky and Bammesk. Bundled without further modification."
+  },
+  "sources": [
+    { "title": "Nobel Prize: discovery of polonium and radium, research and wartime work", "url": "https://www.nobelprize.org/prizes/themes/marie-and-pierre-curie-and-the-discovery-of-polonium-and-radium/" },
+    { "title": "Nobel Prize: Marie Curie, life, quote and radiation-safety context", "url": "https://www.nobelprize.org/stories/women-who-changed-science/marie-curie/" },
+    { "title": "Nobel Prize: 1903 Physics award and prize share", "url": "https://www.nobelprize.org/prizes/physics/1903/marie-curie/facts/" },
+    { "title": "Nobel Prize: 1911 Chemistry award", "url": "https://www.nobelprize.org/prizes/chemistry/1911/marie-curie/facts/" },
+    { "title": "Nobel Prize: questions and answers, birth and cause of death", "url": "https://www.nobelprize.org/prizes/chemistry/1911/marie-curie/questions-and-answers/" },
+    { "title": "Candidate profile: Lise Meitner", "url": "https://www.atomicarchive.com/resources/biographies/meitner.html" },
+    { "title": "Candidate profile: Dorothy Hodgkin", "url": "https://www.nobelprize.org/prizes/chemistry/1964/hodgkin/facts/" },
+    { "title": "Candidate profile: Rosalind Franklin, King's College London", "url": "https://www.kcl.ac.uk/people/rosalind-franklin" }
+  ]
+}
